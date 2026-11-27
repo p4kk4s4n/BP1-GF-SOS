@@ -1,0 +1,11 @@
+import { ALL_QUESTS } from './quests';
+
+export {
+  ALL_QUESTS,
+  KIDS_OUTING_QUESTS,
+  COUPLE_MICRO_DATE_QUESTS,
+  TOUCH_FREE_CARE_QUESTS,
+  AUTISTIC_RECHARGE_QUESTS,
+} from './quests';
+
+export const SEED_QUESTS = ALL_QUESTS;

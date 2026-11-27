@@ -1,0 +1,300 @@
+import { CareQuest, EnergyRitual, RitualCategory } from '../../types/domain';
+
+/**
+ * Category D: 13 Autistic Unmasking, Literal-Reset & Sensory Recovery Quests.
+ * Protects the user from burnout and literal rumination without triggering abandonment panic.
+ */
+export const AUTISTIC_RECHARGE_QUESTS: (CareQuest & {
+  ritualCategory: RitualCategory;
+  durationMinutes: number;
+})[] = [
+  {
+    id: 'er-01-dark-reset',
+    title: '10-Minute Dark Room + Noise-Canceling Reset',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'sensory_reset',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'elevated_mixed', 'depressive'],
+    recommendedCycles: ['menstrual', 'follicular', 'ovulatory', 'early_luteal', 'late_luteal'],
+    durationLabel: '10 min · R$0',
+    durationMinutes: 10,
+    whyItWorks:
+      'Dim lights, noise-canceling headphones or earplugs, and dropping facial masking resets an overheated autistic nervous system in 10 minutes.',
+    executiveChecklist: [
+      'Tell your wife calmly when you’ll be back in 10 minutes (or confirm kids are safe).',
+      'Dim lights, put on ear protection or brown noise, and drop all facial masking.',
+      'No scrolling conflict texts or work email.',
+    ],
+  },
+  {
+    id: 'er-02-stim-break',
+    title: 'Guilt-Free Stimming & Proprioceptive Release',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'unmasking',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'elevated_mixed', 'depressive'],
+    durationLabel: '5 min · R$0',
+    durationMinutes: 5,
+    whyItWorks:
+      'Natural movement—rocking, pacing, wall push-ups, stretching—discharges adrenaline safely instead of bottling it into a shutdown.',
+    executiveChecklist: [
+      'Step into a private room for 5 minutes.',
+      'Allow whatever natural physical regulation your body wants with zero self-judgment.',
+    ],
+  },
+  {
+    id: 'er-03-special-interest',
+    title: 'Protected 20-Minute Special-Interest Recharge',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'special_interest',
+    energy: 'low',
+    timeBucket: '15_30m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'depressive'],
+    durationLabel: '20 min · R$0',
+    durationMinutes: 20,
+    whyItWorks:
+      'Special interests aren’t avoidance—immersion in a structured topic directly refills autistic executive fuel.',
+    executiveChecklist: [
+      'Confirm the 9–13yos are settled or covered.',
+      'Spend 20 uninterrupted minutes on a favorite deep topic, tinkering, or coding.',
+    ],
+  },
+  {
+    id: 'er-04-post-storm-walk',
+    title: 'Post-Conflict Somatic Discharge Walk',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'sensory_reset',
+    energy: 'medium',
+    timeBucket: '15_30m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'elevated_mixed', 'depressive'],
+    durationLabel: '15 min · R$0',
+    durationMinutes: 15,
+    whyItWorks:
+      'Brisk walking with zero phone metabolizes stress adrenaline physically instead of replaying literal insults at your desk.',
+    executiveChecklist: [
+      'Give a clear return time ("Back in 15 minutes").',
+      'Walk briskly outdoors without reading messages or re-arguing in your head.',
+    ],
+  },
+  {
+    id: 'er-05-transition-buffer',
+    title: 'Work-to-Family 7-Minute Transition Buffer',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'unmasking',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'elevated_mixed', 'depressive'],
+    durationLabel: '7 min · R$0',
+    durationMinutes: 7,
+    whyItWorks:
+      'A 7-minute buffer between US workday focus and 3-kid evening noise prevents instant transition snap.',
+    executiveChecklist: [
+      'Drink a glass of cold water and wash your face.',
+      'Put discreet ear filters in your pocket and check Today’s Radar Forecast.',
+    ],
+  },
+  {
+    id: 'er-06-literal-dump',
+    title: 'Paper Brain-Dump for Literal Loops',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'sensory_reset',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'elevated_mixed', 'depressive'],
+    durationLabel: '8 min · R$0',
+    durationMinutes: 8,
+    whyItWorks:
+      'Writing every looping phrase or unfinished household item onto scrap paper frees working memory from holding open alarms.',
+    executiveChecklist: [
+      'Grab scrap paper and list every literal sentence or task looping in your head.',
+      'Circle only the 1 real action needed today and fold the paper away.',
+    ],
+  },
+  {
+    id: 'er-07-gz-flat-affect',
+    title: 'Green-Zone Script: Explaining Quiet Processing',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'green_zone_script',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic'],
+    recommendedCycles: ['follicular', 'ovulatory'],
+    avoidWeather: ['elevated_mixed'],
+    durationLabel: '3 min · R$0',
+    durationMinutes: 3,
+    whyItWorks:
+      'Share during a calm Green Zone so she knows a still face or quiet pause means deep listening—never cold rejection.',
+    executiveChecklist: [
+      'Wait for a calm Euthymic moment (never mid-argument).',
+      'Read or paraphrase the warm script below and pause gently.',
+    ],
+    verbalScript: {
+      en: '“When we’re calm like today, I want to share something that helps me be a better husband: when my face goes still or I get quiet, I’m not mad or tuning you out—my autistic brain just needs a second in silence to organize what I feel before speaking.”',
+      ptBr: '“{VOC_START}agora que tá tudo tranquilo, quero dividir algo que me ajuda a ser um marido melhor: quando meu rosto fica sério ou fico calado, não é frieza nem desinteresse—minha cabeça só precisa de um segundo em silêncio pra organizar o que sinto antes de falar, tá?”',
+    },
+  },
+  {
+    id: 'er-08-gz-questions',
+    title: 'Green-Zone Script: Why Literal Questions Mean Care',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'green_zone_script',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic'],
+    recommendedCycles: ['follicular', 'ovulatory'],
+    avoidWeather: ['elevated_mixed'],
+    durationLabel: '3 min · R$0',
+    durationMinutes: 3,
+    whyItWorks:
+      'Prevents future ADHD/autistic friction over clarifying questions by agreeing on a simple pause cue.',
+    executiveChecklist: [
+      'Bring this up casually on a calm morning walk or coffee.',
+      'Agree on a friendly cue phrase like "Pause questions."',
+    ],
+    verbalScript: {
+      en: '“Sometimes when you’re stressed I ask detailed questions because my brain looks for practical ways to help—and I know that can exhaust your ADHD mind. If it ever feels like twenty questions, just say ‘Pause questions’ and I’ll switch straight to listening or taking over.”',
+      ptBr: '“{VOC_START}às vezes, quando você tá sobrecarregada, eu faço várias perguntas porque minha cabeça busca detalhes práticos pra ajudar—e sei que isso cansa demais a sua mente com TDAH. Se um dia parecer interrogatório, pode me falar ‘Pausa nas perguntas’ que eu mudo na hora pra só ouvir ou assumir a tarefa, tá?”',
+    },
+  },
+  {
+    id: 'er-09-gz-timeout-pact',
+    title: 'Green-Zone Script: Agreeing on the 20-Min Pause Signal',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'green_zone_script',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic'],
+    recommendedCycles: ['follicular', 'ovulatory'],
+    avoidWeather: ['elevated_mixed'],
+    durationLabel: '4 min · R$0',
+    durationMinutes: 4,
+    whyItWorks:
+      'Establishes the safety timeout pact before any storm hits so pausing feels like teamwork instead of abandonment.',
+    executiveChecklist: [
+      'Share only during a calm Green Zone.',
+      'Confirm the exact return-time promise ("never walking out on us").',
+    ],
+    verbalScript: {
+      en: '“I never want to freeze up or say something hurtful when things heat up. Can we agree that if I say ‘I need 20 quiet minutes to clear my head,’ it always means I’m coming back at the exact minute I promised—never walking out on us?”',
+      ptBr: '“{VOC_START}eu nunca quero travar ou falar algo que te machuque quando a conversa esquenta. Podemos combinar que, se eu disser ‘Preciso de 20 minutinhos pra baixar a poeira da mente’, isso sempre significa que eu volto na hora exata combinada—nunca tô abandonando você nem o nosso casamento, tá?”',
+      toneCue: 'Calm Green-Zone conversation • Sit relaxed side-by-side • Pause warmly for her answer.',
+      literalBridgeNote:
+        'Using “baixar a poeira da mente” and “tá?” makes a structured timeout pact feel warm and protective.',
+    },
+  },
+  {
+    id: 'er-10-post-outburst-detox',
+    title: 'Post-Outburst Literal Detox (5-Min Cognitive Dismantle)',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'sensory_reset',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['elevated_mixed', 'adhd_overwhelm', 'depressive', 'euthymic'],
+    durationLabel: '5 min · R$0',
+    durationMinutes: 5,
+    whyItWorks:
+      'Dismantles literal hyperbolic statements ("Other husbands...", "You never...") back into nervous-system facts before rumination spirals.',
+    executiveChecklist: [
+      'Write down the exact harsh quote looping in your mind.',
+      'Tag the driver (ADHD dopamine crash, Bipolar mixed velocity, or Late Luteal drop).',
+      'Anchor 1 objective truth about your work, parenting, and boundaries.',
+    ],
+  },
+  {
+    id: 'er-11-gz-decompression-preframe',
+    title: 'Proactive “Green Zone” 20-Min Decompression Pre-Frame',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'green_zone_script',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm'],
+    recommendedCycles: ['follicular', 'ovulatory', 'early_luteal'],
+    durationLabel: '5 min · R$0',
+    durationMinutes: 5,
+    whyItWorks:
+      'Lets you take 20 minutes of quiet recovery *before* bedtime while warmly reassuring her RSD that silence isn’t anger.',
+    executiveChecklist: [
+      'Confirm the 3 pre-teens are safe/occupied before stepping away.',
+      'Use the warm pre-frame script with an exact return time before closing the door.',
+    ],
+    verbalScript: {
+      en: '“I really enjoyed being with everyone today—my head is just wiped from the noise, so I’m going to sit quietly for 20 minutes to recharge so I can show up great for bedtime.”',
+      ptBr: '“{VOC_START}eu gostei muito de ficar com todo mundo hoje—só minha cabeça que cansou do barulho, então vou ficar uns 20 minutinhos quieto pra recarregar e estar inteiro pra hora de dormir das crianças, tá?”',
+      toneCue: 'Warm smile or relaxed posture • Give exact 20-min return window.',
+      literalBridgeNote:
+        'Opening with “gostei muito de ficar com todo mundo” blocks RSD from reading your solo break as annoyance.',
+    },
+  },
+  {
+    id: 'er-12-outing-sensory-pregame',
+    title: 'Sensory Pre-Game Before 3-Kid Outings',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'unmasking',
+    energy: 'low',
+    timeBucket: '5m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm'],
+    durationLabel: '5 min · R$0',
+    durationMinutes: 5,
+    whyItWorks:
+      'Pocket earplugs, sunglasses, and pre-checked parking keep public family outings sustainable for your autistic nervous system too.',
+    executiveChecklist: [
+      'Put discreet ear filters and polarized sunglasses in your pocket.',
+      'Pre-check parking, shaded bench spots, and bathroom locations on Maps.',
+      'Plan a calm 15-min decompression gap once back home.',
+    ],
+  },
+  {
+    id: 'er-13-monotropic-deep-dive',
+    title: 'Protected 25-Min Guilt-Free Monotropic Hobby Block',
+    location: 'any',
+    audience: 'autistic_recharge',
+    ritualCategory: 'special_interest',
+    energy: 'low',
+    timeBucket: '15_30m',
+    sensoryCost: 'low',
+    recommendedWeather: ['euthymic', 'adhd_overwhelm', 'depressive'],
+    durationLabel: '25 min · R$0',
+    durationMinutes: 25,
+    whyItWorks:
+      'Uninterrupted sequential focus restores deep autistic calm after hours of chaotic multi-kid household switching.',
+    executiveChecklist: [
+      'Schedule during kids’ quiet sleep or agreed independent block.',
+      'Turn off non-urgent notifications and enjoy pure single-focus flow.',
+    ],
+  },
+];
+
+export const AUTISTIC_RECHARGE_RITUALS: EnergyRitual[] = AUTISTIC_RECHARGE_QUESTS.map((q) => ({
+  id: q.id,
+  title: q.title,
+  category: q.ritualCategory,
+  durationMinutes: q.durationMinutes,
+  instructions: `${q.whyItWorks} Steps: ${q.executiveChecklist.join(' ')}`,
+  script: q.verbalScript,
+}));
