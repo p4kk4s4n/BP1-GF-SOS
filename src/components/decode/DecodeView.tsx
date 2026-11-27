@@ -6,12 +6,13 @@ import { useAppState } from '../../state/store';
 import { ScenarioPackId, SosTriggerTag } from '../../types/domain';
 import { BilingualScriptCard } from '../layout/BilingualScriptCard';
 import { LiteralDetoxCard } from './LiteralDetoxCard';
+import { ReflectionVault } from './ReflectionVault';
 import { ScriptVault } from './ScriptVault';
 
 export const DecodeView: React.FC = () => {
-  const { state, dispatch } = useAppState();
+  const { state, dispatch, pendingRecordingsCount } = useAppState();
   const viewsLocale = getUiLocale(state.languageMode).views;
-  const [subTab, setSubTab] = useState<'drills' | 'vault'>('drills');
+  const [subTab, setSubTab] = useState<'drills' | 'vault' | 'reflection'>('drills');
   const [packFilter, setPackFilter] = useState<ScenarioPackId | 'all'>('all');
   const [triggerChip, setTriggerChip] = useState<SosTriggerTag | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -126,11 +127,24 @@ export const DecodeView: React.FC = () => {
           >
             Script Vault
           </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('reflection')}
+            className={`rounded-lg px-3 py-1.5 font-medium ${
+              subTab === 'reflection'
+                ? 'bg-sage text-white dark:bg-sage-dark dark:text-dusk-bg'
+                : 'text-sand-muted dark:text-dusk-muted'
+            }`}
+          >
+            AI Reflection{pendingRecordingsCount > 0 ? ` (${pendingRecordingsCount})` : ''}
+          </button>
         </div>
       </div>
 
       {subTab === 'vault' ? (
         <ScriptVault />
+      ) : subTab === 'reflection' ? (
+        <ReflectionVault />
       ) : (
         <>
           {/* Instant SOS Trigger Chips (<3 sec triage) */}

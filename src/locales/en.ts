@@ -53,6 +53,9 @@ export interface LocaleDict {
     progressDesc: string;
     footerNote: string;
     switchWorkspace: string;
+    voiceNoteIdle: string;
+    voiceNoteRecording: string;
+    voiceNoteSaved: string;
     pinTitle: string;
     pinSubtitle: string;
     pinError: string;
@@ -94,6 +97,15 @@ export interface LocaleDict {
     checking: string;
     installNow: string;
     stagedNextLoad: string;
+    installAppBtn: string;
+    installedAsApp: string;
+    installAppHint: string;
+    geminiSection: string;
+    geminiKeyLabel: string;
+    geminiKeyHint: string;
+    geminiTestBtn: string;
+    geminiTestingBtn: string;
+    geminiModelLabel: string;
     cycleSection: string;
     backupSection: string;
   };
@@ -165,8 +177,8 @@ export const EN_LOCALE: LocaleDict = {
     energy: 'Energy',
   },
   location: {
-    us_home: 'US Home',
-    brazil_visit: 'Brazil',
+    us_home: 'Painesville, OH',
+    brazil_visit: 'Florestal · Betim',
     long_distance: 'Apart',
   },
   topBar: {
@@ -216,6 +228,9 @@ export const EN_LOCALE: LocaleDict = {
     progressDesc: 'Consistent small blocks keep weekly household and work admin calm.',
     footerNote: 'Local offline workspace · Auto-saved',
     switchWorkspace: 'Switch Workspace',
+    voiceNoteIdle: 'Voice Note',
+    voiceNoteRecording: 'Recording',
+    voiceNoteSaved: 'Saved',
     pinTitle: 'Enter 4-Digit PIN',
     pinSubtitle: 'Return to your private workspace',
     pinError: 'Incorrect PIN',
@@ -264,6 +279,15 @@ export const EN_LOCALE: LocaleDict = {
     checking: 'Checking…',
     installNow: 'Install Update Now',
     stagedNextLoad: 'Update staged — will apply automatically on next load.',
+    installAppBtn: 'Install Application',
+    installedAsApp: 'Installed as App',
+    installAppHint: 'If no prompt appears, open your browser menu and choose Install App / Add to Home Screen.',
+    geminiSection: 'Gemini AI Reflection (Local API Key)',
+    geminiKeyLabel: 'Google Gemini API Key (stored locally only)',
+    geminiKeyHint: 'Discovers live generateContent models for your key and auto-heals retired models.',
+    geminiTestBtn: 'Test Key & Select Latest Model',
+    geminiTestingBtn: 'Testing Key…',
+    geminiModelLabel: 'Active Model',
     cycleSection: 'Optional Hormonal Cycle Estimator',
     backupSection: '100% Local Data Backup (Zero Cloud)',
   },

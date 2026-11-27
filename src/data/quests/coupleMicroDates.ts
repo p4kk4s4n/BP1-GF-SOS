@@ -7,7 +7,7 @@ import { CareQuest } from '../../types/domain';
 export const COUPLE_MICRO_DATE_QUESTS: CareQuest[] = [
   {
     id: 'q-us-04-sunset-drive',
-    title: 'Couple-Only Sunset Viewpoint & Brazilian Playlist Drive',
+    title: 'Fairport Harbor / Lake Erie Sunset & Brazilian Playlist Drive',
     location: 'us_home',
     audience: 'outing_couple',
     energy: 'low',
@@ -17,21 +17,21 @@ export const COUPLE_MICRO_DATE_QUESTS: CareQuest[] = [
     recommendedCycles: ['follicular', 'ovulatory', 'early_luteal', 'late_luteal'],
     durationLabel: '40 min · $0',
     whyItWorks:
-      'Creates genuine couple time away from the house with zero touch pressure—side-by-side driving feels comfortable for both autistic regulation and ADHD stimulation.',
+      'Creates genuine couple time just 10 min from Painesville along Fairport Harbor / Lake Erie with zero touch pressure—side-by-side driving suits both autistic regulation and ADHD stimulation.',
     executiveChecklist: [
-      'Confirm the 9–13yos are fed and settled with a clear 45-min independent evening block.',
+      'Confirm the 9–13yos are fed and settled in Painesville for an agreed 45-min independent evening block.',
       'Queue a playlist of her favorite Brazilian artists (MPB, Samba, Sertanejo).',
-      'Pack two cups/thermoses of cafezinho or cold water.',
+      'Pack two thermoses of cafezinho or cold water.',
       'Keep talk light—zero bills or chores discussed.',
     ],
     verbalScript: {
-      en: '“Kids are fed and settled for 45 minutes. Come ride to the overlook with me—I queued your favorite Brazilian playlist.”',
-      ptBr: '“{VOC_START}as crianças já jantaram e tão tranquilas por 45 minutos. Bora dar uma volta rápida até o mirante só nós dois—já botei sua playlist brasileira favorita.”',
+      en: '“Kids are fed and settled for 45 minutes. Come ride out to Fairport Harbor with me to catch the lake sunset—I queued your favorite Brazilian playlist.”',
+      ptBr: '“{VOC_START}as crianças já jantaram e tão tranquilas por 45 minutos. Bora dar uma volta rápida até Fairport Harbor ver o pôr do sol no lago só nós dois—já botei sua playlist brasileira favorita.”',
     },
   },
   {
     id: 'q-br-03-mirante-cafe',
-    title: 'Mirante / Orla Golden-Hour Walk (Couple Reset)',
+    title: 'Florestal ↔ Betim Hills Golden-Hour Walk or Scenic Reset',
     location: 'brazil_visit',
     audience: 'outing_couple',
     energy: 'low',
@@ -41,15 +41,15 @@ export const COUPLE_MICRO_DATE_QUESTS: CareQuest[] = [
     recommendedCycles: ['follicular', 'ovulatory', 'early_luteal', 'late_luteal'],
     durationLabel: '45 min · R$0',
     whyItWorks:
-      'During 3-month Brazil stays, extended-family houses can crowd both partners. A 45-min scenic walk restores couple space at R$0.',
+      'During 3-month Minas stays around Florestal and Betim, extended-family houses can crowd both partners. A 45-min sunset walk or hillside drive restores couple space at R$0.',
     executiveChecklist: [
       'Confirm the 9–13yos are comfortable with relatives for 45 minutes.',
-      'Bring water/thermos cafezinho from home—walk past kiosks naturally.',
+      'Bring water/thermos cafezinho from home—skip kiosks naturally.',
       'Ask one warm curious question about something good from her week.',
     ],
     verbalScript: {
-      en: '“Kids are all set for 45 minutes—want to take a quick sunset walk together just to breathe?”',
-      ptBr: '“{VOC_START}as crianças ficam tranquilas 45 minutinhos aqui—quer dar uma caminhada rápida no pôr do sol só nós dois pra espairecer?”',
+      en: '“Kids are all set for 45 minutes—want to take a quick sunset walk around Florestal or ride out toward the hills just to breathe?”',
+      ptBr: '“{VOC_START}as crianças ficam tranquilas 45 minutinhos aqui—quer dar uma caminhada rápida no pôr do sol em Florestal ou dar uma volta de carro só nós dois pra espairecer?”',
     },
   },
   {

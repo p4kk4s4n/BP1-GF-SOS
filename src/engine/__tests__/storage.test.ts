@@ -81,4 +81,22 @@ describe('storage & privacy helpers', () => {
     ]);
     expect(imported.state?.radarHistory['2026-11-25']?.cyclePhase).toBe('late_luteal');
   });
+
+  it('migrates legacy single-distortion RuminationLog entries to multi-select arrays cleanly', () => {
+    const legacyState = {
+      version: 1,
+      ruminationLogs: [
+        {
+          id: 'rum-1',
+          timestamp: '21:10',
+          literalQuote: 'You never care',
+          distortionType: 'rsd_projection',
+          factualAnchor: 'I showed care all week.',
+        },
+      ],
+    };
+    const res = importStateJson(JSON.stringify(legacyState));
+    expect(res.error).toBeUndefined();
+    expect(res.state?.ruminationLogs[0]?.distortionTypes).toEqual(['rsd_projection']);
+  });
 });

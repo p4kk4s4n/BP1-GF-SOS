@@ -3,9 +3,11 @@ import {
   AppState,
   BatteryState,
   CareQuest,
+  ConversationReflection,
   CycleConfig,
   CustomScript,
   EnergyRitual,
+  GeminiSettings,
   LanguageMode,
   LocationContext,
   PrivacySettings,
@@ -18,6 +20,7 @@ import {
 } from '../types/domain';
 import { GreenZoneDraft, PostTalkReflection } from '../greenZone/greenZoneTypes';
 import { awardActionXp, LoopSlot, resolveDayRollover } from '../engine/gamificationEngine';
+import { listAudioRecordings, saveAudioRecording } from '../engine/audioStore';
 import {
   applyDocumentDisguise,
   createDefaultState,
@@ -64,6 +67,9 @@ type Action =
   | { type: 'TOGGLE_DECOY_ITEM'; id: string }
   | { type: 'UPDATE_PRIVACY'; privacy: Partial<PrivacySettings> }
   | { type: 'UPDATE_APP_SETTINGS'; updates: Partial<UpdateSettings> }
+  | { type: 'UPDATE_GEMINI_SETTINGS'; gemini: Partial<GeminiSettings> }
+  | { type: 'ADD_CONVERSATION_REFLECTION'; reflection: ConversationReflection }
+  | { type: 'DELETE_CONVERSATION_REFLECTION'; id: string }
   | { type: 'AWARD_XP'; skill: SkillKey; amount: number; loopSlot?: LoopSlot | null }
   | { type: 'IMPORT_STATE'; nextState: AppState }
   | { type: 'RESET_ALL' }
@@ -303,6 +309,24 @@ function reducer(state: AppState, action: Action): AppState {
         updates: { ...state.updates, ...action.updates },
       };
 
+    case 'UPDATE_GEMINI_SETTINGS':
+      return {
+        ...state,
+        gemini: { ...state.gemini, ...action.gemini },
+      };
+
+    case 'ADD_CONVERSATION_REFLECTION':
+      return {
+        ...state,
+        conversationReflections: [action.reflection, ...state.conversationReflections].slice(0, 40),
+      };
+
+    case 'DELETE_CONVERSATION_REFLECTION':
+      return {
+        ...state,
+        conversationReflections: state.conversationReflections.filter((r) => r.id !== action.id),
+      };
+
     case 'AWARD_XP':
       return {
         ...state,
@@ -335,6 +359,11 @@ function reducer(state: AppState, action: Action): AppState {
   }
 }
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 interface AppContextValue {
   state: AppState;
   dispatch: React.Dispatch<Action>;
@@ -350,6 +379,17 @@ interface AppContextValue {
   updateStatus: AppUpdateStatus;
   runUpdateCheck: (manual?: boolean) => Promise<void>;
   installPendingUpdate: () => Promise<void>;
+  canInstallPwa: boolean;
+  isPwaInstalled: boolean;
+  installPwa: () => Promise<'accepted' | 'dismissed' | 'unavailable'>;
+  isRecording: boolean;
+  recordingSeconds: number;
+  recordingError: string | null;
+  justSavedAudio: boolean;
+  pendingRecordingsCount: number;
+  startDiscreetRecording: (source: 'neutral_view' | 'decode_view') => Promise<void>;
+  stopDiscreetRecording: () => void;
+  refreshPendingRecordings: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -381,6 +421,27 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const lastCheckMsRef = useRef<number>(0);
   const updatesConfigRef = useRef(state.updates);
   updatesConfigRef.current = state.updates;
+
+  const [canInstallPwa, setCanInstallPwa] = useState(false);
+  const [isPwaInstalled, setIsPwaInstalled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const standaloneMatch = window.matchMedia?.('(display-mode: standalone)').matches;
+    const iosStandalone = Boolean((navigator as { standalone?: boolean }).standalone);
+    return Boolean(standaloneMatch || iosStandalone);
+  });
+  const deferredInstallPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
+
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [recordingError, setRecordingError] = useState<string | null>(null);
+  const [justSavedAudio, setJustSavedAudio] = useState(false);
+  const [pendingRecordingsCount, setPendingRecordingsCount] = useState(0);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<BlobPart[]>([]);
+  const recordStartMsRef = useRef<number>(0);
+  const recordSourceRef = useRef<'neutral_view' | 'decode_view'>('neutral_view');
 
   // Persist state locally
   useEffect(() => {
@@ -459,6 +520,147 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const installPendingUpdate = useCallback(async () => {
     await applyAppUpdate();
   }, []);
+
+  const refreshPendingRecordings = useCallback(async () => {
+    try {
+      const list = await listAudioRecordings();
+      setPendingRecordingsCount(list.length);
+    } catch {
+      setPendingRecordingsCount(0);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshPendingRecordings();
+  }, [refreshPendingRecordings]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      deferredInstallPromptRef.current = e as BeforeInstallPromptEvent;
+      setCanInstallPwa(true);
+    };
+    const onAppInstalled = () => {
+      deferredInstallPromptRef.current = null;
+      setCanInstallPwa(false);
+      setIsPwaInstalled(true);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  const installPwa = useCallback(async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
+    const promptEvent = deferredInstallPromptRef.current;
+    if (!promptEvent) return 'unavailable';
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      deferredInstallPromptRef.current = null;
+      setCanInstallPwa(false);
+      if (choice.outcome === 'accepted') {
+        setIsPwaInstalled(true);
+      }
+      return choice.outcome;
+    } catch {
+      return 'unavailable';
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isRecording) return;
+    const timer = window.setInterval(() => {
+      setRecordingSeconds(Math.max(1, Math.round((Date.now() - recordStartMsRef.current) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isRecording]);
+
+  const stopDiscreetRecording = useCallback(() => {
+    const rec = mediaRecorderRef.current;
+    if (rec && rec.state !== 'inactive') {
+      rec.stop();
+    }
+  }, []);
+
+  const startDiscreetRecording = useCallback(
+    async (source: 'neutral_view' | 'decode_view') => {
+      setRecordingError(null);
+      if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        setRecordingError('Audio recording is not supported in this browser.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaStreamRef.current = stream;
+        recordSourceRef.current = source;
+        chunksRef.current = [];
+
+        const preferredMime =
+          typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported('audio/webm')
+            ? 'audio/webm'
+            : typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported('audio/mp4')
+              ? 'audio/mp4'
+              : '';
+
+        const recorder = preferredMime
+          ? new MediaRecorder(stream, { mimeType: preferredMime })
+          : new MediaRecorder(stream);
+
+        mediaRecorderRef.current = recorder;
+        recordStartMsRef.current = Date.now();
+        setRecordingSeconds(0);
+        setIsRecording(true);
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            chunksRef.current.push(ev.data);
+          }
+        };
+
+        recorder.onstop = async () => {
+          const durationSeconds = Math.max(
+            1,
+            Math.round((Date.now() - recordStartMsRef.current) / 1000)
+          );
+          const mimeType = recorder.mimeType || preferredMime || 'audio/webm';
+          const blob = new Blob(chunksRef.current, { type: mimeType });
+
+          mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+          mediaStreamRef.current = null;
+          mediaRecorderRef.current = null;
+          chunksRef.current = [];
+          setIsRecording(false);
+          setRecordingSeconds(0);
+
+          if (blob.size > 0) {
+            await saveAudioRecording({
+              id: `aud-${Date.now()}`,
+              createdAt: new Date().toISOString(),
+              durationSeconds,
+              mimeType,
+              source: recordSourceRef.current,
+              blob,
+            });
+            await refreshPendingRecordings();
+            setJustSavedAudio(true);
+            window.setTimeout(() => setJustSavedAudio(false), 2600);
+          }
+        };
+
+        recorder.start(1000);
+      } catch (err) {
+        setIsRecording(false);
+        setRecordingError(
+          err instanceof Error ? err.message : 'Microphone permission denied or unavailable.'
+        );
+      }
+    },
+    [refreshPendingRecordings]
+  );
 
   const runUpdateCheck = useCallback(async (manual = false) => {
     lastCheckMsRef.current = Date.now();
@@ -583,6 +785,17 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateStatus,
         runUpdateCheck,
         installPendingUpdate,
+        canInstallPwa,
+        isPwaInstalled,
+        installPwa,
+        isRecording,
+        recordingSeconds,
+        recordingError,
+        justSavedAudio,
+        pendingRecordingsCount,
+        startDiscreetRecording,
+        stopDiscreetRecording,
+        refreshPendingRecordings,
       }}
     >
       {children}

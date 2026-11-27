@@ -1,6 +1,6 @@
-# SteadyGround (`v1.0.0`)
+# SteadyGround (`v1.1.0`)
 
-A local-first, offline-capable calm relationship & self-regulation companion designed for an autistic husband navigating marriage and parenting three pre-teens (ages 9–13) alongside his Brazilian wife (Bipolar Disorder Type 1 + ADHD) across US Home, ~3-month Brazil visits, and Long-Distance seasons.
+A local-first, offline-capable calm relationship & self-regulation companion designed for an autistic husband navigating marriage and parenting three pre-teens (ages 9–13) alongside his Brazilian wife (Bipolar Disorder Type 1 + ADHD) across Painesville, Ohio (`us_home`), Florestal & Betim, Minas Gerais (`brazil_visit`), and Long-Distance seasons.
 
 ## Core Design Guardrails
 - **$0 / R$0 Disposable Budget:** Every outing, couple micro-date, and care quest relies strictly on free infrastructure and household staples.
@@ -23,17 +23,18 @@ A local-first, offline-capable calm relationship & self-regulation companion des
    - **Dual-Nervous-System Readiness Gate** wired to live Radar state + his Autistic Battery + a 3-item pre-flight check (battery, kids occupied, 10–15 min hard stop).
    - **Autistic-to-ADHD Scripting Engine (45-Second Rule)** with a live **Bilingual Phrase Linter** (catching extended-family triggers, diagnostic labels, spreadsheet JADE phrasing, and cold/robotic openings).
    - **12 Pre-Built Blueprints**, 4 live **If-She-Pivots** fallback branches, 3-bullet Glance Cards, and local queued drafts + reflections.
-5. **72-Item Zero-Cost Activity, Outing & Care Catalog (`CareView`):**
-   - Free family outings (*Going Out* quests with 3-kid husband-led silent prep checklists), couple micro-dates, touch-free affection micro-acts, and autistic recharge rituals tailored to US Home, Brazil visits (*praças*, *SESC*, *ruas abertas*), and Long Distance.
+5. **78-Item Zero-Cost Activity, Outing & Care Catalog (`CareView`):**
+   - Free family outings (*Going Out* quests with 3-kid husband-led silent prep checklists), couple micro-dates, touch-free affection micro-acts, and autistic recharge rituals tailored specifically to **Painesville, OH** (Morley Library, Headlands Beach, Fairport Harbor, Penitentiary Glen, Indian Point, Veterans Park) and **Florestal · Betim, MG** (Campus UFV-Florestal, Praça da Matriz, Parque Ecológico Felisberto Neves, SESC Contagem-Betim), plus Long Distance.
    - Smart **Best for Today's Radar**, Audience, Time Budget, and Autistic Sensory Cost filters.
-6. **Autistic Energy & Rumination Reset (`EnergyView` + `RuminationReset`):**
-   - Tracks Sensory Load, Masking Fatigue, and Rumination Loop, alongside 1-tap reset rituals and a literal-statement distortion reframing log.
+6. **Autistic Energy, Multi-Source Rumination Reset & Gemini Audio Reflection (`EnergyView` + `DecodeView`):**
+   - Tracks Sensory Load, Masking Fatigue, and Rumination Loop, alongside 1-tap reset rituals and multi-select nervous-system sources in the Literal-Rumination Circuit Breaker.
+   - Discreet local audio **Voice Note** recording (both inside `Decode → AI Reflection` and disguised on the Safe Screen `FocusFlow` / `Organizador Diário`), stored in IndexedDB and analyzed on demand with your local **Google Gemini API** key (live `/v1beta/models` discovery + `404` self-healing) to save an evaluated custom reflection script straight into your Script Vault.
 7. **Split-Brain Bilingual Engine (`EN Coach · Speak PT-BR`, `100% PT-BR`, `100% EN`):**
    - Keep coaching notes and autistic cognitive reframing in English while speaking natural Brazilian Portuguese scripts customized with your chosen vocative (`Amor`, `Vida`, `Bem`, custom name, or neutral).
 8. **1-Click Safe Screen / Neutral View (`FocusFlow` / `Organizador Diário`):**
-   - Press `Esc` twice, click **Neutral View**, or enable idle auto-hide to mask the workspace behind a calm daily habit tracker—with a free 1-click **Switch Workspace** button to return.
-9. **Settings, Local JSON Backup & Automatic App Updates:**
-   - Full JSON Export/Import backup, theme toggle (`Warm Sand` / `Calm Dusk`), optional cycle estimator, and built-in **App Updates & Version** controls (automatic background checks against `version.json` / GitHub Releases on boot, tab focus, and configurable intervals, plus safe idle-aware installation).
+   - Press `Esc` twice, click **Neutral View**, or enable idle auto-hide to mask the workspace behind a calm daily habit tracker (with an innocuous Voice Note pill and free 1-click **Switch Workspace** button).
+9. **Settings, Local JSON Backup, PWA Install & Automatic App Updates:**
+   - Full JSON Export/Import backup, theme toggle (`Warm Sand` / `Calm Dusk`), optional cycle estimator, Gemini API key tester, **Install Application** PWA button, and built-in **App Updates & Version** controls.
 
 ---
 

@@ -46,16 +46,16 @@ const LEGACY_RITUAL_IDS = [
   'er-09-gz-timeout-pact',
 ];
 
-describe('72-item Zero-Cost Activity, Outing & Care Catalog', () => {
-  it('contains >= 65 distinct items (exact 72) meeting all 4 category minimums', () => {
-    expect(ALL_QUESTS.length).toBe(72);
-    expect(KIDS_OUTING_QUESTS.length).toBeGreaterThanOrEqual(20);
+describe('78-item Zero-Cost Activity, Outing & Care Catalog', () => {
+  it('contains >= 65 distinct items (exact 78) meeting all 4 category minimums', () => {
+    expect(ALL_QUESTS.length).toBe(78);
+    expect(KIDS_OUTING_QUESTS.length).toBeGreaterThanOrEqual(26);
     expect(COUPLE_MICRO_DATE_QUESTS.length).toBeGreaterThanOrEqual(15);
     expect(TOUCH_FREE_CARE_QUESTS.length).toBeGreaterThanOrEqual(20);
     expect(AUTISTIC_RECHARGE_QUESTS.length).toBeGreaterThanOrEqual(12);
 
     const ids = ALL_QUESTS.map((q) => q.id);
-    expect(new Set(ids).size).toBe(72);
+    expect(new Set(ids).size).toBe(78);
 
     for (const oldId of [...LEGACY_QUEST_IDS, ...LEGACY_RITUAL_IDS]) {
       expect(ids).toContain(oldId);
@@ -103,7 +103,7 @@ describe('72-item Zero-Cost Activity, Outing & Care Catalog', () => {
     expect(lowBatteryMatches.every((q) => getEffectiveSensoryCost(q) !== 'high')).toBe(true);
   });
 
-  it('merges custom quests with all 72 seeds without duplication', () => {
+  it('merges custom quests with all 78 seeds without duplication', () => {
     const custom: CareQuest = {
       id: 'cq-custom-1',
       title: 'Custom Sunset Walk',
@@ -116,7 +116,7 @@ describe('72-item Zero-Cost Activity, Outing & Care Catalog', () => {
       isCustom: true,
     };
     const merged = mergeCatalogById([custom], ALL_QUESTS);
-    expect(merged).toHaveLength(73);
+    expect(merged).toHaveLength(79);
     expect(merged[0].id).toBe('cq-custom-1');
   });
 });

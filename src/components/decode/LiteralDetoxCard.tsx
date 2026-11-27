@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { BookmarkPlus, Check, CheckCircle2, Circle, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAppState } from '../../state/store';
-import { RuminationLog } from '../../types/domain';
+import { RuminationDistortion } from '../../types/domain';
 
 interface LiteralDetoxCardProps {
   sourceKey: string;
   quote: string;
   items: [string, string, string];
   anchorSummary: string;
-  distortionType?: RuminationLog['distortionType'];
+  distortionType?: RuminationDistortion;
 }
 
 export const LiteralDetoxCard: React.FC<LiteralDetoxCardProps> = ({
@@ -51,6 +51,7 @@ export const LiteralDetoxCard: React.FC<LiteralDetoxCardProps> = ({
         id: `rum-detox-${Date.now()}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         literalQuote: quote,
+        distortionTypes: [distortionType],
         distortionType,
         factualAnchor: anchorSummary,
       },

@@ -1,32 +1,49 @@
 import React, { useState } from 'react';
-import { Check, Sparkles, Trash2 } from 'lucide-react';
+import { Check, CheckSquare, Sparkles, Square, Trash2 } from 'lucide-react';
 import { useAppState } from '../../state/store';
-import { RuminationLog } from '../../types/domain';
+import { RuminationDistortion } from '../../types/domain';
 
-const DISTORTIONS: { id: RuminationLog['distortionType']; label: string; hint: string }[] = [
+const DISTORTIONS: { id: RuminationDistortion; label: string; hint: string }[] = [
   { id: 'hyperbole', label: 'Emotional Hyperbole', hint: '“Always / Never” used as distress signal' },
   { id: 'mixed_irritability', label: 'Bipolar Mixed / Luteal Flare', hint: 'Nervous system velocity or hormone drop' },
   { id: 'rsd_projection', label: 'ADHD RSD Projection', hint: 'Quietness or boundaries misread as rejection' },
   { id: 'cultural_intensity', label: 'Cultural Expressiveness', hint: 'High-volume passion vs. literal hostility' },
 ];
 
+const DISTORTION_LABELS = Object.fromEntries(DISTORTIONS.map((d) => [d.id, d.label])) as Record<
+  RuminationDistortion,
+  string
+>;
+
 export const RuminationReset: React.FC = () => {
   const { state, dispatch } = useAppState();
   const [literalQuote, setLiteralQuote] = useState('');
-  const [distortionType, setDistortionType] = useState<RuminationLog['distortionType']>('hyperbole');
+  const [selectedSources, setSelectedSources] = useState<RuminationDistortion[]>(['hyperbole']);
   const [factualAnchor, setFactualAnchor] = useState('');
   const [clearedBanner, setClearedBanner] = useState(false);
+
+  const toggleSource = (id: RuminationDistortion) => {
+    setSelectedSources((prev) => {
+      if (prev.includes(id)) {
+        return prev.length > 1 ? prev.filter((item) => item !== id) : prev;
+      }
+      return [...prev, id];
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!literalQuote.trim() || !factualAnchor.trim()) return;
+    const sources: RuminationDistortion[] =
+      selectedSources.length > 0 ? selectedSources : ['hyperbole'];
     dispatch({
       type: 'ADD_RUMINATION_LOG',
       log: {
         id: `rum-${Date.now()}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         literalQuote: literalQuote.trim(),
-        distortionType,
+        distortionTypes: sources,
+        distortionType: sources[0],
         factualAnchor: factualAnchor.trim(),
       },
     });
@@ -64,23 +81,36 @@ export const RuminationReset: React.FC = () => {
         </label>
 
         <div>
-          <span className="block text-xs font-medium">2. Nervous-system source (non-literal lens)</span>
+          <span className="block text-xs font-medium">
+            2. Nervous-system sources (select all that apply · {selectedSources.length} active)
+          </span>
           <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-            {DISTORTIONS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setDistortionType(d.id)}
-                className={`rounded-xl border p-2.5 text-left text-xs ${
-                  distortionType === d.id
-                    ? 'border-sage bg-sage-soft/60 dark:border-sage-dark dark:bg-sage-darkSoft/60'
-                    : 'border-sand-border bg-sand-bg/40 dark:border-dusk-border dark:bg-dusk-bg/40'
-                }`}
-              >
-                <p className="font-semibold">{d.label}</p>
-                <p className="text-[11px] text-sand-muted dark:text-dusk-muted">{d.hint}</p>
-              </button>
-            ))}
+            {DISTORTIONS.map((d) => {
+              const selected = selectedSources.includes(d.id);
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleSource(d.id)}
+                  className={`flex items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition-colors ${
+                    selected
+                      ? 'border-sage bg-sage-soft/60 dark:border-sage-dark dark:bg-sage-darkSoft/60'
+                      : 'border-sand-border bg-sand-bg/40 dark:border-dusk-border dark:bg-dusk-bg/40'
+                  }`}
+                >
+                  {selected ? (
+                    <CheckSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage dark:text-sage-dark" />
+                  ) : (
+                    <Square className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sand-muted dark:text-dusk-muted" />
+                  )}
+                  <div>
+                    <p className="font-semibold">{d.label}</p>
+                    <p className="text-[11px] text-sand-muted dark:text-dusk-muted">{d.hint}</p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -128,15 +158,36 @@ export const RuminationReset: React.FC = () => {
               <span>Clear history</span>
             </button>
           </div>
-          {state.ruminationLogs.slice(0, 3).map((item) => (
-            <div
-              key={item.id}
-              className="rounded-xl bg-sand-subtle/60 p-3 text-xs dark:bg-dusk-subtle/60"
-            >
-              <p className="text-sand-muted line-through dark:text-dusk-muted">{item.literalQuote}</p>
-              <p className="mt-1 font-medium text-sage dark:text-sage-dark">Anchor: {item.factualAnchor}</p>
-            </div>
-          ))}
+          {state.ruminationLogs.slice(0, 5).map((item) => {
+            const sources =
+              Array.isArray(item.distortionTypes) && item.distortionTypes.length > 0
+                ? item.distortionTypes
+                : item.distortionType
+                  ? [item.distortionType]
+                  : [];
+            return (
+              <div
+                key={item.id}
+                className="rounded-xl bg-sand-subtle/60 p-3 text-xs dark:bg-dusk-subtle/60"
+              >
+                <div className="mb-1 flex flex-wrap items-center gap-1">
+                  <span className="text-[10px] font-medium text-sand-muted dark:text-dusk-muted">
+                    {item.timestamp}
+                  </span>
+                  {sources.map((src) => (
+                    <span
+                      key={src}
+                      className="rounded-md bg-sage-soft/70 px-1.5 py-0.5 text-[10px] font-semibold text-sage dark:bg-sage-darkSoft/70 dark:text-sage-dark"
+                    >
+                      {DISTORTION_LABELS[src] ?? src}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-sand-muted line-through dark:text-dusk-muted">{item.literalQuote}</p>
+                <p className="mt-1 font-medium text-sage dark:text-sage-dark">Anchor: {item.factualAnchor}</p>
+              </div>
+            );
+          })}
         </div>
       )}
     </section>

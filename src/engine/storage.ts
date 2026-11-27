@@ -70,6 +70,7 @@ export function createDefaultState(todayIso = getTodayIso()): AppState {
     greenZoneDrafts: [],
     greenZoneReflections: [],
     ruminationLogs: [],
+    conversationReflections: [],
     decoyCompletedIds: [],
     privacy: {
       pinHash: null,
@@ -80,6 +81,12 @@ export function createDefaultState(todayIso = getTodayIso()): AppState {
       autoUpdateEnabled: true,
       installMode: 'idle',
       checkIntervalMinutes: 30,
+    },
+    gemini: {
+      apiKey: '',
+      modelId: '',
+      availableModels: [],
+      lastVerifiedAt: null,
     },
   };
 }
@@ -159,7 +166,20 @@ export function sanitizeImportedState(raw: unknown): AppState | null {
     customRituals: Array.isArray(candidate.customRituals) ? candidate.customRituals : [],
     greenZoneDrafts: Array.isArray(candidate.greenZoneDrafts) ? candidate.greenZoneDrafts : [],
     greenZoneReflections: Array.isArray(candidate.greenZoneReflections) ? candidate.greenZoneReflections : [],
-    ruminationLogs: Array.isArray(candidate.ruminationLogs) ? candidate.ruminationLogs : [],
+    ruminationLogs: Array.isArray(candidate.ruminationLogs)
+      ? candidate.ruminationLogs.map((log) => ({
+          ...log,
+          distortionTypes:
+            Array.isArray(log.distortionTypes) && log.distortionTypes.length > 0
+              ? log.distortionTypes
+              : log.distortionType
+                ? [log.distortionType]
+                : ['hyperbole'],
+        }))
+      : [],
+    conversationReflections: Array.isArray(candidate.conversationReflections)
+      ? candidate.conversationReflections
+      : [],
     decoyCompletedIds: Array.isArray(candidate.decoyCompletedIds) ? candidate.decoyCompletedIds : [],
     privacy: {
       ...base.privacy,
@@ -175,6 +195,16 @@ export function sanitizeImportedState(raw: unknown): AppState | null {
         candidate.updates?.checkIntervalMinutes === 15 || candidate.updates?.checkIntervalMinutes === 60
           ? candidate.updates.checkIntervalMinutes
           : 30,
+    },
+    gemini: {
+      ...base.gemini,
+      ...(candidate.gemini ?? {}),
+      apiKey: typeof candidate.gemini?.apiKey === 'string' ? candidate.gemini.apiKey : '',
+      modelId: typeof candidate.gemini?.modelId === 'string' ? candidate.gemini.modelId : '',
+      availableModels: Array.isArray(candidate.gemini?.availableModels)
+        ? candidate.gemini.availableModels
+        : [],
+      lastVerifiedAt: candidate.gemini?.lastVerifiedAt ?? null,
     },
   };
 }

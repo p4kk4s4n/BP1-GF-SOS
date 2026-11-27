@@ -1,10 +1,25 @@
 import React from 'react';
-import { CheckCircle2, Circle, Unlock } from 'lucide-react';
+import { Check, CheckCircle2, Circle, Mic, Square, Unlock } from 'lucide-react';
 import { getUiLocale } from '../../engine/bilingualEngine';
 import { useAppState } from '../../state/store';
 
+function formatTimer(secs: number): string {
+  const m = Math.floor(secs / 60);
+  const s = String(secs % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
 export const NeutralView: React.FC = () => {
-  const { state, dispatch, exitNeutralView } = useAppState();
+  const {
+    state,
+    dispatch,
+    exitNeutralView,
+    isRecording,
+    recordingSeconds,
+    justSavedAudio,
+    startDiscreetRecording,
+    stopDiscreetRecording,
+  } = useAppState();
   const nv = getUiLocale(state.languageMode).neutralView;
 
   const completedCount = nv.habits.filter((h) => state.decoyCompletedIds.includes(h.id)).length;
@@ -13,7 +28,7 @@ export const NeutralView: React.FC = () => {
   return (
     <div className="min-h-screen bg-sand-bg text-sand-text dark:bg-dusk-bg dark:text-dusk-text">
       <header className="border-b border-sand-border bg-sand-card px-4 py-3 dark:border-dusk-border dark:bg-dusk-card">
-        <div className="mx-auto flex max-w-2xl items-center justify-between">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slatecalm text-white">
               <CheckCircle2 className="h-4 w-4" />
@@ -23,9 +38,49 @@ export const NeutralView: React.FC = () => {
               <p className="text-xs text-sand-muted dark:text-dusk-muted">{nv.subtitle}</p>
             </div>
           </div>
-          <span className="rounded-full bg-sand-subtle px-2.5 py-1 text-xs font-medium text-sand-muted dark:bg-dusk-subtle dark:text-dusk-muted">
-            {completedCount}/{nv.habits.length} {nv.doneSuffix}
-          </span>
+
+          <div className="flex items-center gap-2">
+            {/* Discreet productivity Voice Note button (records locally for later Gemini reflection) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (isRecording) {
+                  stopDiscreetRecording();
+                } else {
+                  void startDiscreetRecording('neutral_view');
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                isRecording
+                  ? 'border-clay/60 bg-clay-soft text-clay dark:border-clay-dark/60 dark:bg-clay-darkSoft dark:text-clay-dark'
+                  : justSavedAudio
+                    ? 'border-sage/50 bg-sage-soft text-sage dark:border-sage-dark/50 dark:bg-sage-darkSoft dark:text-sage-dark'
+                    : 'border-sand-border bg-sand-subtle text-sand-muted hover:text-sand-text dark:border-dusk-border dark:bg-dusk-subtle dark:text-dusk-muted dark:hover:text-dusk-text'
+              }`}
+              title={nv.voiceNoteIdle}
+            >
+              {isRecording ? (
+                <>
+                  <Square className="h-3 w-3 fill-current" />
+                  <span className="font-mono tabular-nums">{formatTimer(recordingSeconds)}</span>
+                </>
+              ) : justSavedAudio ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  <span>{nv.voiceNoteSaved}</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="h-3.5 w-3.5" />
+                  <span>{nv.voiceNoteIdle}</span>
+                </>
+              )}
+            </button>
+
+            <span className="rounded-full bg-sand-subtle px-2.5 py-1 text-xs font-medium text-sand-muted dark:bg-dusk-subtle dark:text-dusk-muted">
+              {completedCount}/{nv.habits.length} {nv.doneSuffix}
+            </span>
+          </div>
         </div>
       </header>
 

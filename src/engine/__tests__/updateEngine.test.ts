@@ -19,8 +19,8 @@ describe('updateEngine SemVer & update settings', () => {
     expect(parseSemverParts('invalid')).toBeNull();
   });
 
-  it('keeps APP_VERSION synchronized with 1.0.0 and enables autoUpdate by default', () => {
-    expect(APP_VERSION).toBe('1.0.0');
+  it('keeps APP_VERSION synchronized with 1.1.0 and enables autoUpdate by default', () => {
+    expect(APP_VERSION).toBe('1.1.0');
     const state = createDefaultState('2026-11-27');
     expect(state.updates.autoUpdateEnabled).toBe(true);
     expect(state.updates.installMode).toBe('idle');

@@ -170,12 +170,40 @@ export interface SosFlow {
   detoxChecklist: [string, string, string];
 }
 
+export type RuminationDistortion =
+  | 'hyperbole'
+  | 'mixed_irritability'
+  | 'rsd_projection'
+  | 'cultural_intensity';
+
 export interface RuminationLog {
   id: string;
   timestamp: string;
   literalQuote: string;
-  distortionType: 'hyperbole' | 'mixed_irritability' | 'rsd_projection' | 'cultural_intensity';
+  distortionTypes: RuminationDistortion[];
+  distortionType?: RuminationDistortion;
   factualAnchor: string;
+}
+
+export interface GeminiSettings {
+  apiKey: string;
+  modelId: string;
+  availableModels: string[];
+  lastVerifiedAt: string | null;
+}
+
+export interface ConversationReflection {
+  id: string;
+  createdAt: string;
+  durationSeconds: number;
+  source: 'neutral_view' | 'decode_view';
+  title: string;
+  summary: string;
+  nervousSystemInterpretation: string;
+  evaluation: string;
+  suggestedScript: BilingualText;
+  savedScriptId?: string;
+  modelUsed: string;
 }
 
 export interface SafetyPlan {
@@ -256,7 +284,9 @@ export interface AppState {
   greenZoneDrafts: GreenZoneDraft[];
   greenZoneReflections: PostTalkReflection[];
   ruminationLogs: RuminationLog[];
+  conversationReflections: ConversationReflection[];
   decoyCompletedIds: string[];
   privacy: PrivacySettings;
   updates: UpdateSettings;
+  gemini: GeminiSettings;
 }

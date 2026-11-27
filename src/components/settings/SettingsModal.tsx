@@ -3,14 +3,19 @@ import {
   ArrowUpCircle,
   CheckCircle2,
   Download,
+  Eye,
   EyeOff,
+  KeyRound,
   Lock,
   RefreshCw,
   RotateCcw,
+  Smartphone,
+  Sparkles,
   Upload,
   X,
 } from 'lucide-react';
 import { getUiLocale } from '../../engine/bilingualEngine';
+import { verifyGeminiKeyAndSelectModel } from '../../engine/geminiEngine';
 import { exportStateJson, getTodayIso, importStateJson } from '../../engine/storage';
 import { useAppState } from '../../state/store';
 import { LanguageMode, VocativeMode } from '../../types/domain';
@@ -25,15 +30,67 @@ export const SettingsModal: React.FC = () => {
     updateStatus,
     runUpdateCheck,
     installPendingUpdate,
+    canInstallPwa,
+    isPwaInstalled,
+    installPwa,
   } = useAppState();
   const locale = getUiLocale(state.languageMode);
   const st = locale.settings;
 
   const [importStatus, setImportStatus] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [installNotice, setInstallNotice] = useState('');
+  const [showGeminiKey, setShowGeminiKey] = useState(false);
+  const [testingGemini, setTestingGemini] = useState(false);
+  const [geminiStatus, setGeminiStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!isSettingsOpen) return null;
+
+  const handleInstallApp = async () => {
+    setInstallNotice('');
+    if (canInstallPwa) {
+      const outcome = await installPwa();
+      if (outcome === 'accepted') {
+        setInstallNotice('SteadyGround installed.');
+      } else if (outcome === 'unavailable') {
+        setInstallNotice(st.installAppHint);
+      }
+      return;
+    }
+    setInstallNotice(st.installAppHint);
+  };
+
+  const handleTestGeminiKey = async () => {
+    if (!state.gemini.apiKey.trim()) {
+      setGeminiStatus('Enter your Gemini API key first.');
+      return;
+    }
+    setTestingGemini(true);
+    setGeminiStatus('');
+    const result = await verifyGeminiKeyAndSelectModel(state.gemini.apiKey, state.gemini.modelId);
+    setTestingGemini(false);
+
+    if (result.ok && result.modelId) {
+      dispatch({
+        type: 'UPDATE_GEMINI_SETTINGS',
+        gemini: {
+          modelId: result.modelId,
+          availableModels: result.availableModels,
+          lastVerifiedAt: new Date().toISOString(),
+        },
+      });
+      setGeminiStatus(`Verified! Active model set to ${result.modelId}.`);
+    } else {
+      if (result.availableModels.length > 0) {
+        dispatch({
+          type: 'UPDATE_GEMINI_SETTINGS',
+          gemini: { availableModels: result.availableModels },
+        });
+      }
+      setGeminiStatus(result.error || 'Key verification failed.');
+    }
+  };
 
   const handleExport = () => {
     const json = exportStateJson(state);
@@ -230,7 +287,7 @@ export const SettingsModal: React.FC = () => {
             </div>
           </section>
 
-          {/* App Updates & Version */}
+          {/* App Updates, Version & Install Application */}
           <section className="space-y-3 border-t border-sand-border pt-4 text-xs dark:border-dusk-border">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-1.5 font-semibold uppercase tracking-wide text-sand-muted dark:text-dusk-muted">
@@ -352,14 +409,128 @@ export const SettingsModal: React.FC = () => {
                   <span>{st.installNow}</span>
                 </button>
               )}
+
+              {isPwaInstalled ? (
+                <span className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-sage-soft px-3 py-2 font-semibold text-sage dark:bg-sage-darkSoft dark:text-sage-dark">
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span>{st.installedAsApp}</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void handleInstallApp()}
+                  className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-sage/60 bg-sage-soft/50 px-3 py-2 font-semibold text-sage hover:bg-sage-soft dark:border-sage-dark/60 dark:bg-sage-darkSoft/50 dark:text-sage-dark"
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span>{st.installAppBtn}</span>
+                </button>
+              )}
             </div>
 
+            {installNotice && (
+              <p className="text-[11px] font-medium text-sand-muted dark:text-dusk-muted">
+                {installNotice}
+              </p>
+            )}
             {updateStatus.pendingNextLoad && (
               <p className="font-medium text-ambercalm dark:text-ambercalm-dark">{st.stagedNextLoad}</p>
             )}
             {updateStatus.error && (
               <p className="font-medium text-clay dark:text-clay-dark">{updateStatus.error}</p>
             )}
+          </section>
+
+          {/* Gemini AI Reflection Setup */}
+          <section className="space-y-3 border-t border-sand-border pt-4 text-xs dark:border-dusk-border">
+            <div>
+              <h3 className="flex items-center gap-1.5 font-semibold uppercase tracking-wide text-sand-muted dark:text-dusk-muted">
+                <Sparkles className="h-3.5 w-3.5" /> {st.geminiSection}
+              </h3>
+              <p className="mt-0.5 text-[11px] text-sand-muted dark:text-dusk-muted">
+                {st.geminiKeyHint}
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block">
+                <span className="font-medium">{st.geminiKeyLabel}</span>
+                <div className="mt-1 flex items-center gap-1.5">
+                  <div className="relative flex-1">
+                    <KeyRound className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-sand-muted dark:text-dusk-muted" />
+                    <input
+                      type={showGeminiKey ? 'text' : 'password'}
+                      value={state.gemini.apiKey}
+                      onChange={(e) =>
+                        dispatch({
+                          type: 'UPDATE_GEMINI_SETTINGS',
+                          gemini: { apiKey: e.target.value },
+                        })
+                      }
+                      placeholder="AIza..."
+                      className="w-full rounded-xl border border-sand-border bg-sand-bg/60 py-2 pl-8 pr-3 font-mono text-xs dark:border-dusk-border dark:bg-dusk-bg/50"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowGeminiKey((s) => !s)}
+                    className="rounded-xl border border-sand-border p-2 text-sand-muted hover:text-sand-text dark:border-dusk-border dark:text-dusk-muted"
+                    aria-label="Toggle API Key Visibility"
+                  >
+                    {showGeminiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </label>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={testingGemini}
+                  onClick={() => void handleTestGeminiKey()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sage px-3 py-2 font-semibold text-white disabled:opacity-60 dark:bg-sage-dark dark:text-dusk-bg"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{testingGemini ? st.geminiTestingBtn : st.geminiTestBtn}</span>
+                </button>
+              </div>
+
+              {(state.gemini.availableModels.length > 0 || state.gemini.modelId) && (
+                <label className="block">
+                  <span className="font-medium">{st.geminiModelLabel}</span>
+                  <select
+                    value={state.gemini.modelId}
+                    onChange={(e) =>
+                      dispatch({
+                        type: 'UPDATE_GEMINI_SETTINGS',
+                        gemini: { modelId: e.target.value },
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-sand-border bg-sand-bg/60 px-3 py-2 font-mono text-xs dark:border-dusk-border dark:bg-dusk-bg/50"
+                  >
+                    {state.gemini.modelId &&
+                      !state.gemini.availableModels.includes(state.gemini.modelId) && (
+                        <option value={state.gemini.modelId}>{state.gemini.modelId}</option>
+                      )}
+                    {state.gemini.availableModels.map((m) => (
+                      <option key={m} value={m}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {geminiStatus && (
+                <p
+                  className={`font-medium ${
+                    geminiStatus.startsWith('Verified')
+                      ? 'text-sage dark:text-sage-dark'
+                      : 'text-clay dark:text-clay-dark'
+                  }`}
+                >
+                  {geminiStatus}
+                </p>
+              )}
+            </div>
           </section>
 
           {/* Optional Cycle Estimator */}
